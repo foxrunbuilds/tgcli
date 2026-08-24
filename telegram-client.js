@@ -797,7 +797,7 @@ class TelegramClient {
       };
     } else {
       startParams.phone = this.phoneNumber;
-      startParams.code = async () => await this._askQuestion('Enter the code you received: ');
+      startParams.code = async () => await this._askHiddenQuestion('Enter the code you received: ');
       startParams.codeSentCallback = async (sentCode) => {
         if (this.options.forceSms && (sentCode.type === 'app' || sentCode.type === 'email')) {
           try {
