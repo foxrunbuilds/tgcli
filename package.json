@@ -1,0 +1,67 @@
+{
+  "name": "@dapi/tgcli",
+  "version": "2.5.3",
+  "type": "module",
+  "description": "Telegram CLI + MCP server powered by MTProto and the official MCP SDK",
+  "main": "mcp-server.js",
+  "scripts": {
+    "client": "node mcp-client.js",
+    "cli": "node cli.js",
+    "start": "node mcp-server.js",
+    "prepare": "npm run build",
+    "build": "echo \"No build step required\"",
+    "prepublishOnly": "npm test",
+    "test": "vitest run"
+  },
+  "bin": {
+    "tgcli": "cli.js"
+  },
+  "files": [
+    "cli.js",
+    "core",
+    "message-sync-service.js",
+    "mcp-server.js",
+    "store-lock.js",
+    "telegram-client.js",
+    "scripts/install-cli.sh",
+    "LIBRARY.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dapi/tgcli.git"
+  },
+  "keywords": [
+    "telegram",
+    "telegram-client",
+    "mcp",
+    "mcp-server",
+    "mtproto",
+    "fastmcp",
+    "claude",
+    "cursor",
+    "ai-assistant",
+    "ai-agent"
+  ],
+  "author": "Konstantin Fastov",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/dapi/tgcli/issues"
+  },
+  "homepage": "https://github.com/dapi/tgcli#readme",
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.27.1",
+    "@mtcute/core": "^0.31.0",
+    "@mtcute/node": "^0.31.0",
+    "better-sqlite3": "^12.6.0",
+    "commander": "^12.1.0",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.0.18"
+  }
+}
