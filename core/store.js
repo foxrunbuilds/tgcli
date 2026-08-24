@@ -1,7 +1,29 @@
+import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
 export const STORE_ENV_VAR = 'TGCLI_STORE';
+
+export function ensurePrivateStoreDir(storeDir) {
+  fs.mkdirSync(storeDir, { recursive: true, mode: 0o700 });
+  fs.chmodSync(storeDir, 0o700);
+}
+
+export function ensurePrivateFile(filePath) {
+  try {
+    fs.chmodSync(filePath, 0o600);
+  } catch (error) {
+    if (error?.code !== 'ENOENT') {
+      throw error;
+    }
+  }
+}
+
+export function ensurePrivateDatabaseFiles(dbPath) {
+  for (const filePath of [dbPath, `${dbPath}-wal`, `${dbPath}-shm`, `${dbPath}-journal`]) {
+    ensurePrivateFile(filePath);
+  }
+}
 
 function resolveDefaultStoreDir() {
   const homeDir = os.homedir();

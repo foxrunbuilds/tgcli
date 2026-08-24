@@ -11,6 +11,8 @@ import { loadConfig, validateConfig } from "./core/config.js";
 import { createServices } from "./core/services.js";
 import { resolveStoreDir } from "./core/store.js";
 
+process.umask(0o077);
+
 const SERVICE_STATE_FILE = "service-state.json";
 
 const storeDir = resolveStoreDir();

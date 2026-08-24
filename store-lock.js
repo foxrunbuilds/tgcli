@@ -1,6 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 
+import { ensurePrivateFile, ensurePrivateStoreDir } from './core/store.js';
+
 function lockPayload() {
   return JSON.stringify({
     pid: process.pid,
@@ -81,7 +83,7 @@ function getAliveReadLocks(storeDir) {
 
 export function acquireStoreLock(storeDir, _retried = false) {
   const lockPath = path.join(storeDir, 'LOCK');
-  fs.mkdirSync(storeDir, { recursive: true });
+  ensurePrivateStoreDir(storeDir);
 
   // Check for alive read locks before acquiring write lock
   const aliveReaders = getAliveReadLocks(storeDir);
@@ -91,9 +93,10 @@ export function acquireStoreLock(storeDir, _retried = false) {
   }
 
   try {
-    const fd = fs.openSync(lockPath, 'wx');
+    const fd = fs.openSync(lockPath, 'wx', 0o600);
     fs.writeFileSync(fd, lockPayload());
     fs.closeSync(fd);
+    ensurePrivateFile(lockPath);
   } catch (error) {
     if (error.code === 'EEXIST') {
       const info = readStoreLock(storeDir);
@@ -125,7 +128,7 @@ export function acquireStoreLock(storeDir, _retried = false) {
 }
 
 export function acquireReadLock(storeDir) {
-  fs.mkdirSync(storeDir, { recursive: true });
+  ensurePrivateStoreDir(storeDir);
 
   // Check for alive write lock
   const writeLock = readStoreLock(storeDir);
@@ -140,7 +143,8 @@ export function acquireReadLock(storeDir) {
   }
 
   const readLockPath = path.join(storeDir, `LOCK.read.${process.pid}`);
-  fs.writeFileSync(readLockPath, lockPayload());
+  fs.writeFileSync(readLockPath, lockPayload(), { mode: 0o600 });
+  ensurePrivateFile(readLockPath);
 
   let released = false;
   return () => {

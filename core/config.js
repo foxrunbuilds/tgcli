@@ -1,7 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 
-import { resolveStoreDir } from './store.js';
+import { ensurePrivateFile, ensurePrivateStoreDir, resolveStoreDir } from './store.js';
 
 const CONFIG_FILE = 'config.json';
 
@@ -97,7 +97,8 @@ export function loadConfig(storeDir = resolveStoreDir()) {
 export function saveConfig(storeDir = resolveStoreDir(), config) {
   const configPath = resolveConfigPath(storeDir);
   const payload = normalizeConfig(config ?? {});
-  fs.mkdirSync(storeDir, { recursive: true });
-  fs.writeFileSync(configPath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+  ensurePrivateStoreDir(storeDir);
+  fs.writeFileSync(configPath, `${JSON.stringify(payload, null, 2)}\n`, { encoding: 'utf8', mode: 0o600 });
+  ensurePrivateFile(configPath);
   return { config: payload, path: configPath };
 }

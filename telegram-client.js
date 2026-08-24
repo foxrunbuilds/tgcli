@@ -18,7 +18,7 @@ import qrcode from 'qrcode-terminal';
 import readline from 'readline';
 import { Readable } from 'stream';
 import { nodeReadableToFuman } from '@fuman/node';
-import { resolveStoreDir, resolveStorePaths } from './core/store.js';
+import { ensurePrivateStoreDir, resolveStoreDir, resolveStorePaths } from './core/store.js';
 
 const timeoutPatchKey = Symbol.for('tgcli.timeoutPatch');
 if (!globalThis[timeoutPatchKey]) {
@@ -606,9 +606,7 @@ class TelegramClient {
     this.options = options;
 
     const dataDir = path.dirname(this.sessionPath);
-    if (!fs.existsSync(dataDir)) {
-      fs.mkdirSync(dataDir, { recursive: true });
-    }
+    ensurePrivateStoreDir(dataDir);
 
     this.updateEmitter = new EventEmitter();
     this.updatesRunning = false;

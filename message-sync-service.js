@@ -4,7 +4,12 @@ import fs from 'fs';
 import { setTimeout as delay } from 'timers/promises';
 import { Message, PeersIndex, _messageMediaFromTl } from '@mtcute/core';
 import { normalizeChannelId, summarizeMedia } from './telegram-client.js';
-import { resolveStoreDir, resolveStorePaths } from './core/store.js';
+import {
+  ensurePrivateDatabaseFiles,
+  ensurePrivateStoreDir,
+  resolveStoreDir,
+  resolveStorePaths,
+} from './core/store.js';
 
 const DEFAULT_DB_PATH = resolveStorePaths(resolveStoreDir()).dbPath;
 const DEFAULT_TARGET_MESSAGES = 1000;
@@ -551,12 +556,11 @@ export default class MessageSyncService {
 
   _initDatabase() {
     const dir = path.dirname(this.dbPath);
-    if (!fs.existsSync(dir)) {
-      fs.mkdirSync(dir, { recursive: true });
-    }
+    ensurePrivateStoreDir(dir);
 
     this.db = new Database(this.dbPath);
     this.db.pragma('journal_mode = WAL');
+    ensurePrivateDatabaseFiles(this.dbPath);
 
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS channels (

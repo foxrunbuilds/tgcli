@@ -1,0 +1,19 @@
+#!/bin/zsh
+umask 077
+export TGCLI_STORE=/Users/marcus.caraballo/.tgcli-store
+[ -n "$TELEGRAM_PROXY" ] && { echo "abort: TELEGRAM_PROXY set" >&2; exit 78; }
+C="$TGCLI_STORE/config.json"
+if [ -f "$C" ]; then
+  python3 -c 'import json,sys; c=json.load(open(sys.argv[1])); sys.exit(1 if (c.get("proxy") or (c.get("mcp") or {}).get("enabled")) else 0)' "$C" \
+    || { echo "abort: proxy/mcp in config" >&2; exit 78; }
+fi
+if [ -d "$TGCLI_STORE" ]; then
+  [ "$(stat -f %Lp "$TGCLI_STORE")" = "700" ] || { echo "abort: store dir perms" >&2; exit 78; }
+  BAD=$(find "$TGCLI_STORE" \( -type f \( ! -perm 600 -o ! -uid 501 \) \) -o -type l | wc -l | tr -d ' ')
+  [ "$BAD" = "0" ] || { echo "abort: store file perms/owner/symlinks" >&2; exit 78; }
+  [ "$(stat -f %u "$TGCLI_STORE")" = "501" ] || { echo "abort: store dir owner" >&2; exit 78; }
+fi
+R=/Users/marcus.caraballo/Code/tgcli
+[ "$(git -C "$R" rev-parse HEAD)" = "<recorded-sha>" ] || { echo "abort: checkout not at pinned SHA" >&2; exit 78; }
+git -C "$R" diff --quiet HEAD && [ -z "$(git -C "$R" status --porcelain)" ] || { echo "abort: checkout content modified" >&2; exit 78; }
+exec /opt/homebrew/bin/node "$R/cli.js" "$@"
